@@ -1,0 +1,17 @@
+{
+  "name": "spinroom",
+  "version": "1.0.0",
+  "description": "A social DJ room: shared queue, synced YouTube playback, chat and woot/meh voting",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  }
+}

@@ -1,0 +1,25 @@
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+#player{position:absolute;inset:0}
+#idle{position:relative;margin:0;padding:6px 12px;background:rgba(0,0,0,.6);color:#cbb8ff;border-radius:4px;max-width:80%;text-align:center;font-size:12px}
+#vol{width:100%;margin-top:4px;accent-color:#ec2f94}
+.acts button:disabled{opacity:.4;cursor:not-allowed}
+#log .sys{color:var(--mute);font-style:italic}
+.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(5,5,12,.88)}
+.card,dialog{background:#15151c;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:20px;width:min(440px,92vw);font:500 13px/1.4 var(--font)}
+.card h1,dialog h2{margin:0 0 12px;font:400 30px var(--script)}
+dialog h3{margin:14px 0 6px;font-size:13px;color:var(--mute)}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.row{display:flex;gap:6px}
+.row input,.card input{flex:1;background:#0b0b10;color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:10px;font:inherit}
+.card input{width:100%;margin-bottom:10px}
+.card button,dialog button{background:var(--blue);color:#fff;border:0;border-radius:3px;padding:9px 14px;font-weight:700;cursor:pointer}
+.card button{width:100%}
+dialog ul{list-style:none;margin:6px 0;padding:0;max-height:150px;overflow:auto}
+dialog li{display:flex;gap:6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+dialog li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+dialog li button{padding:3px 8px;background:#2d2d38}
+.hint{color:#f0b94a;min-height:1.2em;margin:6px 0}
+#plclose{margin-top:12px;width:100%}
+.tabs a.lobbylink{background:var(--green);color:#10200a;padding:8px 14px;font-weight:700;text-decoration:none}
+.tabs a.lobbylink:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+#msg{grid-column:1/-1}

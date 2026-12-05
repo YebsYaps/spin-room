@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spinroom – Lobby</title>
+<link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b10;--panel:#15151c;--line:#2d2d38;--txt:#f2f2f6;--mute:#9a9aa8;--blue:#2f9de0;--pink:#ec2f94;--green:#6cc04a;
+--font:'Quicksand','Trebuchet MS',Arial,sans-serif;--script:'Kaushan Script','Brush Script MT',cursive;color-scheme:dark;box-sizing:border-box;
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse 60% 40% at 50% 0,rgba(236,47,148,.22),transparent 70%),linear-gradient(#0f1c3c,var(--bg) 60%);color:var(--txt);font:500 15px/1.4 var(--font)}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,5vw,64px)}
+header h1{margin:0;font:400 36px var(--script)}
+header span{color:var(--mute);margin-right:12px}
+button,.btn{font:700 14px var(--font);color:#fff;background:var(--blue);border:0;border-radius:4px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-block}
+button.ghost{background:#2d2d38}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{max-width:860px;margin:0 auto;padding:8px clamp(16px,5vw,32px) 48px}
+.make{display:flex;gap:8px;margin:8px 0 6px}
+.make input{flex:1;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:4px;padding:11px;font:inherit}
+#err{color:#f0b94a;min-height:1.4em;margin:0 0 12px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+li .t{flex:1;min-width:0}
+li strong{display:block;font-size:17px}
+li small{color:var(--mute);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li .n{color:var(--green);font-weight:700;white-space:nowrap}
+.make{flex-wrap:wrap}.acct{margin-top:32px;color:var(--mute)}.acct summary{cursor:pointer;font-weight:700;color:var(--txt)}.acct .make input{min-width:180px}button.danger{background:#7a1f2e}#am{color:#f0b94a;min-height:1.4em}
+</style></head>
+<body>
+<header><h1>spin.room</h1><div><span id="who"></span><button class="ghost" id="out" type="button">Log out</button></div></header>
+<main>
+  <div class="make"><input id="rn" maxlength="30" placeholder="Name a new room" aria-label="New room name"><button id="mk" type="button">Create room</button></div>
+  <p id="err" role="status"></p>
+  <ul id="list"></ul>
+  <details class="acct"><summary>Account</summary>
+    <div class="make"><input id="op" type="password" autocomplete="current-password" placeholder="Current password" aria-label="Current password"><input id="np" type="password" autocomplete="new-password" placeholder="New password, 8+ characters" aria-label="New password"><button id="cp" type="button">Change password</button></div>
+    <p id="am" role="status"></p>
+    <button class="danger" id="del" type="button">Delete my account</button>
+  </details>
+</main>
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  function el(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
+  function api(u,o){o=o||{};if(o.body){o.method=o.method||'POST';o.headers={'Content-Type':'application/json'};o.body=JSON.stringify(o.body)}
+    return fetch(u,o).then(function(r){if(r.status===401){location.href='/';throw 0}return r.json()})}
+  api('/api/me').then(function(j){if(!j.user){location.href='/';return}$('#who').textContent='Signed in as '+j.user.name+' · '+j.user.points+' points'});
+  function load(){api('/api/rooms').then(function(j){var ul=$('#list');ul.textContent='';
+    j.rooms.sort(function(a,b){return b.listeners-a.listeners}).forEach(function(r){
+      var li=el('li'),t=el('div',null,'t');t.appendChild(el('strong',r.name+(r.mine?' (yours)':'')));
+      t.appendChild(el('small',r.playing?'Now playing: '+r.playing+(r.dj?' · DJ '+r.dj:''):'No one is DJing'));
+      li.appendChild(t);li.appendChild(el('span',r.listeners+(r.listeners===1?' listener':' listeners'),'n'));
+      var a=el('a','Join','btn');a.href='/room.html?room='+encodeURIComponent(r.slug);li.appendChild(a);if(r.mine){var d=el('button','Delete','ghost');d.onclick=function(){if(confirm('Delete "'+r.name+'" for everyone?'))api('/api/rooms/'+encodeURIComponent(r.slug),{method:'DELETE',body:{}}).then(load)};li.appendChild(d)}ul.appendChild(li)})})}
+  function make(){var n=$('#rn').value.trim();api('/api/rooms',{body:{name:n}}).then(function(j){
+    if(j.error){$('#err').textContent=j.error;return}location.href='/room.html?room='+encodeURIComponent(j.slug)})}
+  $('#mk').onclick=make;$('#rn').addEventListener('keydown',function(e){if(e.key==='Enter')make()});
+  $('#out').onclick=function(){api('/api/logout',{body:{}}).then(function(){location.href='/'})};
+  $('#cp').onclick=function(){api('/api/password',{body:{old:$('#op').value,new:$('#np').value}}).then(function(j){$('#am').textContent=j.error||'Password changed. Other devices were logged out.';if(!j.error){$('#op').value=$('#np').value=''}})};
+  $('#del').onclick=function(){var pw=prompt('Type your password to delete your account and the rooms you own. This cannot be undone.');
+    if(pw)api('/api/account/delete',{body:{password:pw}}).then(function(j){if(j.error)$('#am').textContent=j.error;else location.href='/'})};
+  load();setInterval(load,8000);
+})();
+</script></body></html>

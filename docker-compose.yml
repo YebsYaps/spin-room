@@ -1,0 +1,24 @@
+# Spinroom behind Caddy, which gets and renews the HTTPS certificate for you.
+# 1. Point your domain's DNS A record at this server.  2. Copy .env.example to .env and fill it in.
+# 3. docker compose up -d
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+    volumes:
+      - spinroom-data:/data
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [app]
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+volumes:
+  spinroom-data:
+  caddy-data:
